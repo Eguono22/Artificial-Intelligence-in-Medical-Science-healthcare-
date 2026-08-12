@@ -59,6 +59,20 @@ def test_login_wrong_password(client):
     assert resp.status_code == 401
 
 
+def test_register_login_long_password(client):
+    long_password = "a" * 100
+    client.post(
+        "/api/v1/auth/register",
+        json={"email": "longpw@example.com", "full_name": "Long PW", "password": long_password},
+    )
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": "longpw@example.com", "password": long_password},
+    )
+    assert resp.status_code == 200
+    assert "access_token" in resp.json()
+
+
 def test_analyze_requires_auth(client):
     resp = client.post(
         "/api/v1/assessments/analyze",
